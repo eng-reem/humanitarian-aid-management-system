@@ -1,0 +1,48 @@
+# ------------------------------------------------------------
+# Aid Tracker — Global Relief Initiative (portfolio project)
+# ------------------------------------------------------------
+
+# --- Environment & secrets (never commit) ---
+.env
+.env.*
+!.env.example
+auth.json
+*.pem
+*.key
+
+# --- Laravel ---
+/vendor/
+/node_modules/
+/public/build/
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/bootstrap/cache/*.php
+.phpunit.result.cache
+.phpunit.cache/
+/coverage/
+Homestead.json
+Homestead.yaml
+npm-debug.log*
+yarn-error.log*
+.php-cs-fixer.cache
+
+# --- Generated files and exports (may contain synthetic personal data) ---
+/storage/app/exports/
+/storage/app/imports/
+/storage/app/private/
+*.sql
+*.sql.gz
+/database/*.sqlite
+
+# --- IDE / OS ---
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+

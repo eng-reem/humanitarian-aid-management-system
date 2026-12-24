@@ -1,0 +1,18 @@
+{
+    "name": "Aid Tracker (demo)",
+    "image": "mcr.microsoft.com/devcontainers/php:1-8.2-bookworm",
+    "features": {
+        "ghcr.io/devcontainers/features/node:1": { "version": "20" }
+    },
+    "postCreateCommand": "bash .devcontainer/setup.sh",
+    "postAttachCommand": "php artisan serve --host 0.0.0.0 --port 8000",
+    "forwardPorts": [8000],
+    "portsAttributes": {
+        "8000": { "label": "Aid Tracker", "onAutoForward": "openBrowser" }
+    },
+    "customizations": {
+        "vscode": {
+            "extensions": ["Vue.volar", "bmewburn.vscode-intelephense-client", "bradlc.vscode-tailwindcss"]
+        }
+    }
+}

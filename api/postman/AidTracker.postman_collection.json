@@ -1,0 +1,1599 @@
+{
+  "info": {
+    "name": "Aid Tracker API v1",
+    "description": "REST API of the Aid Tracker (fictional NGO, synthetic data).\n\n1. Run **Auth → Get token** (uses the demo account in the environment).\n2. The token is saved automatically and sent as Bearer.\n3. Responses are scoped to the user's office; out-of-scope records return 404.\n\nErrors: 401 no/invalid token · 403 missing permission or token ability · 404 not found or out of scope · 409 business rule (`code`) · 422 validation · 429 rate limit.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "project_id",
+      "value": ""
+    },
+    {
+      "key": "household_id",
+      "value": ""
+    },
+    {
+      "key": "distribution_id",
+      "value": ""
+    },
+    {
+      "key": "enrolment_id",
+      "value": ""
+    },
+    {
+      "key": "member_id",
+      "value": ""
+    },
+    {
+      "key": "donor_id",
+      "value": ""
+    },
+    {
+      "key": "grant_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Get token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/tokens",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "tokens"
+              ]
+            },
+            "description": "Issues a Sanctum personal access token (default: all abilities, 90 days). Limited to 5 requests/minute per IP. If the account has two-step sign-in on, add \"code\": the current 6-digit authenticator code (or a recovery code).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"device_name\": \"postman\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.token) pm.collectionVariables.set('token', j.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Who am I",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Revoke current token",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/tokens/current",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "tokens",
+                "current"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "item": [
+        {
+          "name": "List projects",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/projects?filter[status]=active&sort=-start_date&per_page=25",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "projects"
+              ],
+              "query": [
+                {
+                  "key": "filter[status]",
+                  "value": "active"
+                },
+                {
+                  "key": "sort",
+                  "value": "-start_date"
+                },
+                {
+                  "key": "per_page",
+                  "value": "25"
+                }
+              ]
+            },
+            "description": "Filters: search, status, sector, office_id. Sort: code, name, start_date, end_date, status, created_at (prefix - for descending)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.data && j.data[0] && j.data[0].id) pm.collectionVariables.set('project_id', j.data && j.data[0] && j.data[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create project",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/projects",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "projects"
+              ]
+            },
+            "description": "Requires projects:write and the projects.create permission.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Winter cash top-up\",\n  \"office_id\": 2,\n  \"sector\": \"cash\",\n  \"donor_name\": \"Fictional Donor\",\n  \"start_date\": \"2027-01-01\",\n  \"end_date\": \"2027-12-31\",\n  \"budget\": 250000\n  }"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.data && j.data.id) pm.collectionVariables.set('project_id', j.data && j.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Show project",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/projects/{{project_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "projects",
+                "{{project_id}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Update project",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/projects/{{project_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "projects",
+                "{{project_id}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated from Postman\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Approve project",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/projects/{{project_id}}/approve",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "projects",
+                "{{project_id}}",
+                "approve"
+              ]
+            },
+            "description": "pipeline → approved (country director)."
+          }
+        },
+        {
+          "name": "Activate project",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/projects/{{project_id}}/activate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "projects",
+                "{{project_id}}",
+                "activate"
+              ]
+            },
+            "description": "approved → active. 409 project_activation_requirements_not_met if there is no budget."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Donors & grants",
+      "description": "Needs projects:read to read and projects:write to change. Managing donors and grants is the grants officer's role (grants.hq@gri.example).",
+      "item": [
+        {
+          "name": "List donors",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/donors",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "donors"
+              ]
+            },
+            "description": "All donors (organisation-wide master data)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.data && j.data[0] && j.data[0].id) pm.collectionVariables.set('donor_id', j.data && j.data[0] && j.data[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create donor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/donors",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "donors"
+              ]
+            },
+            "description": "Types: government, multilateral, foundation, private, other.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Southvale Relief Foundation (fictional)\",\n  \"type\": \"foundation\",\n  \"country\": \"Southvale (fictional)\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List grants",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/grants?filter[status]=active",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "grants"
+              ],
+              "query": [
+                {
+                  "key": "filter[status]",
+                  "value": "active"
+                }
+              ]
+            },
+            "description": "Grants whose managing office is in your scope or that fund a project you can see. Filters: filter[status], filter[donor]."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.data && j.data[0] && j.data[0].id) pm.collectionVariables.set('grant_id', j.data && j.data[0] && j.data[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get grant",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/grants/{{grant_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "grants",
+                "{{grant_id}}"
+              ]
+            },
+            "description": "Amount, allocated, available, amount in shekels, next report due."
+          }
+        },
+        {
+          "name": "Create grant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/grants",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "grants"
+              ]
+            },
+            "description": "exchange_rate = shekels per unit of the grant currency, required when the currency is not ILS.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"donor_id\": \"{{donor_id}}\",\n  \"office_id\": 2,\n  \"donor_reference\": \"SRF-2027-001\",\n  \"title\": \"Food parcels for displaced families\",\n  \"amount\": 250000,\n  \"currency\": \"USD\",\n  \"exchange_rate\": 3.65,\n  \"start_date\": \"2027-01-01\",\n  \"end_date\": \"2027-12-31\",\n  \"status\": \"pipeline\",\n  \"conditions\": \"Gaza Strip only (fictional).\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update grant",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/grants/{{grant_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "grants",
+                "{{grant_id}}"
+              ]
+            },
+            "description": "The amount cannot drop below what is allocated, and the currency is fixed once allocated.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"active\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List allocations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/grants/{{grant_id}}/allocations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "grants",
+                "{{grant_id}}",
+                "allocations"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Allocate to a project",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/grants/{{grant_id}}/allocations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "grants",
+                "{{grant_id}}",
+                "allocations"
+              ]
+            },
+            "description": "Sets the project's share (replaces an earlier amount). 422 when the total would exceed the grant (AC-4).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"project_id\": \"{{project_id}}\",\n  \"amount\": 50000\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Households",
+      "item": [
+        {
+          "name": "List households",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/households?filter[search]=&sort=-vulnerability_score",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "households"
+              ],
+              "query": [
+                {
+                  "key": "filter[search]",
+                  "value": ""
+                },
+                {
+                  "key": "sort",
+                  "value": "-vulnerability_score"
+                }
+              ]
+            },
+            "description": "search matches reference (partial) or exact phone / national ID through the blind index."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.data && j.data[0] && j.data[0].id) pm.collectionVariables.set('household_id', j.data && j.data[0] && j.data[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Duplicate check",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/beneficiaries/duplicate-check",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "beneficiaries",
+                "duplicate-check"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"0599000000\",\n  \"national_id\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Register household",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/households",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "households"
+              ]
+            },
+            "description": "409 possible_duplicate if the phone or ID exists; resend with confirm_not_duplicate=true.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"office_id\": 3,\n  \"head_name\": \"Test Person Synthetic\",\n  \"head_gender\": \"f\",\n  \"head_birth_year\": 1985,\n  \"phone\": \"0599000000\",\n  \"national_id\": \"400000000\",\n  \"governorate\": \"north_gaza\",\n  \"district\": \"jabalia\",\n  \"displacement_status\": \"displaced\",\n  \"current_governorate\": \"khan_younis\",\n  \"current_locality\": \"al_mawasi\",\n  \"shelter_type\": \"tent_camp\",\n  \"shelter_name\": \"Fictional camp 1\",\n  \"size\": 4,\n  \"females\": 2,\n  \"males\": 2,\n  \"children_under_5\": 1,\n  \"elderly\": 0,\n  \"disabled_members\": 0,\n  \"consent\": true\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.data && j.data.id) pm.collectionVariables.set('household_id', j.data && j.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Show household (masked)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/households/{{household_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "households",
+                "{{household_id}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Reveal phone (logged)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/households/{{household_id}}/reveal",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "households",
+                "{{household_id}}",
+                "reveal"
+              ]
+            },
+            "description": "Requires beneficiaries:reveal. Every reveal is written to the audit log.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"field\": \"phone\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List household members",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/households/{{household_id}}/members",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "households",
+                "{{household_id}}",
+                "members"
+              ]
+            },
+            "description": "Everyone who is or was in the household (left_at / left_reason for those who left). Names masked without beneficiaries.pii.view."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "// The first member who is not the head, for the leave / make-head requests.",
+                  "const m = (j.data || []).find(x => !x.is_head && !x.left_at);",
+                  "if (m) pm.collectionVariables.set('member_id', m.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add household member",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/households/{{household_id}}/members",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "households",
+                "{{household_id}}",
+                "members"
+              ]
+            },
+            "description": "Adds a person (birth, arrival). Returns the member and the household with its recomputed counts.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Fictional Member Name\",\n  \"sex\": \"f\",\n  \"birth_year\": 2024,\n  \"relationship\": \"child\",\n  \"disability\": false,\n  \"chronic_illness\": false,\n  \"pregnant_or_lactating\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "Member left the household",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/households/{{household_id}}/members/{{member_id}}/leave",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "households",
+                "{{household_id}}",
+                "members",
+                "{{member_id}}",
+                "leave"
+              ]
+            },
+            "description": "reason: moved_out, married, deceased, separated, other. The member is kept; counts are recomputed. Not for the head.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"moved_out\",\n  \"left_at\": \"2026-12-20\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Make member head",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/households/{{household_id}}/members/{{member_id}}/make-head",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "households",
+                "{{household_id}}",
+                "members",
+                "{{member_id}}",
+                "make-head"
+              ]
+            },
+            "description": "Another member (14 or older) becomes head; the former head stays a member with the given relationship.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"former_head_relationship\": \"spouse\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Member list complete",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/households/{{household_id}}/members/complete",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "households",
+                "{{household_id}}",
+                "members",
+                "complete"
+              ]
+            },
+            "description": "For a household registered with counts only: from now on its counts are computed from the member list."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Eligibility",
+      "item": [
+        {
+          "name": "Enrol household in project",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/enrolments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "enrolments"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"project_id\": \"{{project_id}}\",\n  \"household_id\": \"{{household_id}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.data && j.data.id) pm.collectionVariables.set('enrolment_id', j.data && j.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify (field officer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/enrolments/{{enrolment_id}}/verify",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "enrolments",
+                "{{enrolment_id}}",
+                "verify"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"verified\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Decide (manager)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/enrolments/{{enrolment_id}}/decide",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "enrolments",
+                "{{enrolment_id}}",
+                "decide"
+              ]
+            },
+            "description": "409 separation_of_duties_violation if the same user verified.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eligible\": true\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Distributions",
+      "item": [
+        {
+          "name": "List distributions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/distributions?filter[modality]=cash&filter[status]=in_progress",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "distributions"
+              ],
+              "query": [
+                {
+                  "key": "filter[modality]",
+                  "value": "cash"
+                },
+                {
+                  "key": "filter[status]",
+                  "value": "in_progress"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.data && j.data[0] && j.data[0].id) pm.collectionVariables.set('distribution_id', j.data && j.data[0] && j.data[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create cash distribution",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/distributions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "distributions"
+              ]
+            },
+            "description": "modality: food_parcel | hygiene_kit (items_per_household) | cash (cash_amount, currency, codes_expire_at).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"project_id\": \"{{project_id}}\",\n  \"title\": \"Cash round\",\n  \"modality\": \"cash\",\n  \"planned_date\": \"2027-01-20\",\n  \"location\": \"Distribution site\",\n  \"cash_amount\": 750,\n  \"codes_expire_at\": \"2027-02-05\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.data && j.data.id) pm.collectionVariables.set('distribution_id', j.data && j.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Generate recipient list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/distributions/{{distribution_id}}/generate-list",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "distributions",
+                "{{distribution_id}}",
+                "generate-list"
+              ]
+            },
+            "description": "Eligible households only; each gets a unique redemption code.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"min_score\": 0\n}"
+            }
+          }
+        },
+        {
+          "name": "Start distribution",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/distributions/{{distribution_id}}/start",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "distributions",
+                "{{distribution_id}}",
+                "start"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Recipients",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/distributions/{{distribution_id}}/recipients?filter[status]=listed",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "distributions",
+                "{{distribution_id}}",
+                "recipients"
+              ],
+              "query": [
+                {
+                  "key": "filter[status]",
+                  "value": "listed"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Redeem code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/distributions/{{distribution_id}}/redeem",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "distributions",
+                "{{distribution_id}}",
+                "redeem"
+              ]
+            },
+            "description": "Used by a distribution point / cash agent. 409: invalid_code, code_expired, receipt_already_recorded, distribution_not_in_progress.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"XXXX-XXXX\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Close distribution",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/distributions/{{distribution_id}}/close",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "distributions",
+                "{{distribution_id}}",
+                "close"
+              ]
+            },
+            "description": "Remaining recipients become absent; list is locked."
+          }
+        },
+        {
+          "name": "Show distribution",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/distributions/{{distribution_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "distributions",
+                "{{distribution_id}}"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "KPI summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/kpis/summary",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "kpis",
+                "summary"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Feedback",
+      "item": [
+        {
+          "name": "Log a feedback case (hotline intake)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/feedback-cases",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "feedback-cases"
+              ]
+            },
+            "description": "Intake only: tokens with the feedback:create ability can log cases but never read them (BR-CFM-8). Restricted categories (fraud, SEA) go to the focal point only.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"hotline\",\n  \"category\": \"redemption_code_problem\",\n  \"anonymous\": false,\n  \"complainant_name\": \"Synthetic Caller\",\n  \"complainant_phone\": \"0599000001\",\n  \"complainant_gender\": \"f\",\n  \"complainant_age_group\": \"adult\",\n  \"governorate\": \"khan_younis\",\n  \"description\": \"Fictional: the redemption code was rejected at the cash point.\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.data && j.data.id) pm.collectionVariables.set('household_id', j.data && j.data.id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
