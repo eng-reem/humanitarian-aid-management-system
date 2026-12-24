@@ -22,8 +22,6 @@ The codespace installs everything, builds a SQLite database with synthetic demo 
 | **Map of households by current location** | **Duplicate review across offices** |
 | ![Map](docs/screenshots/map-ar.jpg) | ![Duplicates](docs/screenshots/duplicates-ar.jpg) |
 
-**Interview and study guides:** [features and the tools behind each one](docs/guide/features-and-tools.md) · [system explained (Arabic with English terms)](docs/guide/system-explained-ar.md) · [database and relationships](docs/guide/database-explained.md) · [interview questions and answers](docs/guide/interview-prep.md)
-
 ---
 
 ## Why this project exists
