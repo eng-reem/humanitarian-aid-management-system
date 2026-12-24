@@ -3,14 +3,14 @@
 > An integrated programme, beneficiary, MEAL and information-management platform for a large international humanitarian NGO.
 > Built for the fictional organisation **Global Relief Initiative (GRI)** as a software engineering and information management portfolio project.
 
-[![Tests](https://github.com/eng-reem/aid-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/eng-reem/aid-tracker/actions/workflows/ci.yml)
+[![Tests](https://github.com/eng-reem/humanitarian-aid-management-system/actions/workflows/ci.yml/badge.svg)](https://github.com/eng-reem/humanitarian-aid-management-system/actions/workflows/ci.yml)
 ![Status](https://img.shields.io/badge/status-release%201%20MVP-green)
 ![Stack](https://img.shields.io/badge/stack-Laravel%20%7C%20Inertia%20%7C%20Vue%203%20%7C%20MySQL%208-informational)
 ![Data](https://img.shields.io/badge/data-100%25%20synthetic-success)
 
 **Run it in your browser, nothing to install:**
 
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/eng-reem/aid-tracker?quickstart=1)
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/eng-reem/humanitarian-aid-management-system?quickstart=1)
 
 The codespace installs everything, builds a SQLite database with synthetic demo data and opens the app on port 8000 (about 4 minutes the first time). Sign in with any demo account from the login page; the password is `password`. A free GitHub account is enough.
 
